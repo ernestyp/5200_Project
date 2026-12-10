@@ -163,6 +163,6 @@ coef(summary(model))[c(
   "adj_primary",
   "adj_secondary_primary"
 ), ]
-
+a
 
 
