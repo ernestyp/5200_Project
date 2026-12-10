@@ -83,6 +83,30 @@ print(min(locfilter$fatal_per_100miles, na.rm = TRUE))
 print(max(locfilter$fatal_per_100miles, na.rm = TRUE))
 
 
+
+
+
+table1 <- data.frame(
+  
+  Mean = c(meanfatalstateyear, mean(locfilter$fatal_per_100k, na.rm = TRUE), mean(locfilter$fatal_per_100miles, na.rm = TRUE), mean(locfilter$CPIadj), mean(locfilter$unemprate)),
+  SD = c(meanfatalstateyearsd, sd(locfilter$fatal_per_100k, na.rm = TRUE), sd(locfilter$fatal_per_100miles, na.rm = TRUE), sd(locfilter$CPIadj), sd(locfilter$unemprate)),
+  Min = c(meanfatalstateyearmin, min(locfilter$fatal_per_100k, na.rm = TRUE), min(locfilter$fatal_per_100miles, na.rm = TRUE), min(locfilter$CPIadj), min(locfilter$unemprate)),
+  Max = c(meanfatalstateyearmax, max(locfilter$fatal_per_100k, na.rm = TRUE), max(locfilter$fatal_per_100miles, na.rm = TRUE), max(locfilter$CPIadj), max(locfilter$unemprate)),
+  row.names = c("Mean Fatalities", "Deaths per 100,000 residents", "Deaths per 100 million miles", "State gas tax (2019 cents/gallon)", "Unemployment rate (%)")
+)
+print(table1, print.gap = 4)
+
+
+
+
+
+
+
+
+
+
+
+
 locfilter <- locfilter %>%
   mutate(
     region = case_when(
@@ -163,6 +187,9 @@ coef(summary(model))[c(
   "adj_primary",
   "adj_secondary_primary"
 ), ]
-a
+
+
+library("sandwich")
+
 
 
