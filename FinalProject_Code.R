@@ -1,6 +1,7 @@
 library(dplyr)
 library(lubridate)
 library(tidyr)
+
 master <- read.csv("master_1983to2019.csv")
 locfilter <- master %>% filter(!state_abb %in% c("AK", "HI", "DC"))
 meanfatalstate<- locfilter %>% group_by(year) %>% summarise(mean_fatal = mean(fatal), na.rm = TRUE)
@@ -177,7 +178,7 @@ model <- lm(
   data = locfilter
 )
 
-summary(model)
+modelsum <- summary(model)
 coef(summary(model))[c(
   "tax10",
   "unemployment_centered",
@@ -185,11 +186,231 @@ coef(summary(model))[c(
   "age",
   "secondary",
   "adj_primary",
-  "adj_secondary_primary"
+  "adj_secondary_primary",
+  "speed65",
+  "speed70",
+  "mlda21",
+  "bac8"
+  
 ), ]
 
 
 library("sandwich")
+se_statecluster = sqrt(diag(vcovCL(model,
+                         cluster = ~state,
+                         type = "HC1")));
+
+variables = c(
+  "tax10",
+  "unemployment_centered",
+  "tax_unemployment",
+  "age",
+  "secondary",
+  "adj_primary",
+  "adj_secondary_primary",
+  "speed65",
+  "speed70",
+  "mlda21",
+  "bac8"
+)
+results = data.frame(
+  Estimate = coef(model)[variables],
+  Clustered_SE = se_statecluster[variables],
+  
+  row.names = variables
+)
+results$t_val = results$Estimate/results$Clustered_SE
+results$p_value = 2 * pt(-abs(results$t_val), df = 47)
+results = results %>% mutate("95% lower" = Estimate - qt(0.975, df = 47)*Clustered_SE, "95% upper" = Estimate + qt(0.975, df = 47)*Clustered_SE)
+
+print(results)
 
 
 
+
+
+#For 4% unemployment
+locfilter <- locfilter %>%
+  mutate(
+    log_fatal_rate = log(fatal_per_100k),
+    
+    tax10 = CPIadj / 10,
+    
+    unemployment_centered = unemprate - 4,
+    
+    tax_centered = tax10 - 3,
+    
+    tax_unemployment = tax_centered * unemployment_centered,
+    
+    year_trend = year - 1983,
+    
+    state_abb = factor(state_abb),
+    region = factor(region),
+    year_factor = factor(year)
+  )
+
+
+model <- lm(
+  log_fatal_rate ~
+    tax10 +
+    unemployment_centered +
+    tax_unemployment +
+    age +
+    secondary +
+    adj_primary +
+    adj_secondary_primary +
+    speed65 +
+    speed70 +
+    mlda21 +
+    bac8 +
+    state_abb +
+    region:year_factor +
+    state_abb:year_trend,
+  data = locfilter
+)
+
+modelsum <- summary(model)
+coef(summary(model))[c(
+  "tax10",
+  "unemployment_centered",
+  "tax_unemployment",
+  "age",
+  "secondary",
+  "adj_primary",
+  "adj_secondary_primary",
+  "speed65",
+  "speed70",
+  "mlda21",
+  "bac8"
+  
+), ]
+
+
+library("sandwich")
+se_statecluster = sqrt(diag(vcovCL(model,
+                                   cluster = ~state,
+                                   type = "HC1")));
+
+variables = c(
+  "tax10",
+  "unemployment_centered",
+  "tax_unemployment",
+  "age",
+  "secondary",
+  "adj_primary",
+  "adj_secondary_primary",
+  "speed65",
+  "speed70",
+  "mlda21",
+  "bac8"
+)
+results = data.frame(
+  Estimate = coef(model)[variables],
+  Clustered_SE = se_statecluster[variables],
+  
+  row.names = variables
+)
+results$t_val = results$Estimate/results$Clustered_SE
+results$p_value = 2 * pt(-abs(results$t_val), df = 47)
+results = results %>% mutate("95% lower" = Estimate - qt(0.975, df = 47)*Clustered_SE, "95% upper" = Estimate + qt(0.975, df = 47)*Clustered_SE)
+
+print(results)
+
+
+
+
+
+
+
+
+
+
+
+
+
+#For 8% unemployment
+locfilter <- locfilter %>%
+  mutate(
+    log_fatal_rate = log(fatal_per_100k),
+    
+    tax10 = CPIadj / 10,
+    
+    unemployment_centered = unemprate - 8,
+    
+    tax_centered = tax10 - 3,
+    
+    tax_unemployment = tax_centered * unemployment_centered,
+    
+    year_trend = year - 1983,
+    
+    state_abb = factor(state_abb),
+    region = factor(region),
+    year_factor = factor(year)
+  )
+
+
+model <- lm(
+  log_fatal_rate ~
+    tax10 +
+    unemployment_centered +
+    tax_unemployment +
+    age +
+    secondary +
+    adj_primary +
+    adj_secondary_primary +
+    speed65 +
+    speed70 +
+    mlda21 +
+    bac8 +
+    state_abb +
+    region:year_factor +
+    state_abb:year_trend,
+  data = locfilter
+)
+
+modelsum <- summary(model)
+coef(summary(model))[c(
+  "tax10",
+  "unemployment_centered",
+  "tax_unemployment",
+  "age",
+  "secondary",
+  "adj_primary",
+  "adj_secondary_primary",
+  "speed65",
+  "speed70",
+  "mlda21",
+  "bac8"
+  
+), ]
+
+
+library("sandwich")
+se_statecluster = sqrt(diag(vcovCL(model,
+                                   cluster = ~state,
+                                   type = "HC1")));
+
+variables = c(
+  "tax10",
+  "unemployment_centered",
+  "tax_unemployment",
+  "age",
+  "secondary",
+  "adj_primary",
+  "adj_secondary_primary",
+  "speed65",
+  "speed70",
+  "mlda21",
+  "bac8"
+)
+results = data.frame(
+  Estimate = coef(model)[variables],
+  Clustered_SE = se_statecluster[variables],
+  
+  row.names = variables
+)
+results$t_val = results$Estimate/results$Clustered_SE
+results$p_value = 2 * pt(-abs(results$t_val), df = 47)
+results = results %>% mutate("95% lower" = Estimate - qt(0.975, df = 47)*Clustered_SE, "95% upper" = Estimate + qt(0.975, df = 47)*Clustered_SE)
+
+print(results)
